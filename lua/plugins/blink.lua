@@ -87,7 +87,9 @@ return {
 			},
 
 			sources = {
-				default = { "lsp", "path", "buffer", "snippets", "avante_commands", "avante_files", "avante_mentions", "avante_shortcuts" },
+				-- "codeium" se AGREGA al final: fuente de IA adicional que no
+				-- desplaza a las demás (async = el menú no espera a Codeium).
+				default = { "lsp", "path", "buffer", "snippets", "avante_commands", "avante_files", "avante_mentions", "avante_shortcuts", "codeium" },
 				-- Garantiza que en el chat de Avante la fuente `buffer` (símbolos
 				-- del script abierto) esté SIEMPRE disponible.
 				per_filetype = {
@@ -95,6 +97,26 @@ return {
 					AvantePromptInput = { inherit_defaults = true, "buffer" },
 				},
 				providers = {
+					-- CODEIUM (Windsurf): sugerencias de IA como fuente extra.
+					-- No quita ninguna fuente existente, solo se suma al final.
+					-- Se puede apagar/encender con <leader>iw o :CodeiumToggle
+					-- (el estado se guarda, ver lua/core/codeium.lua).
+					codeium = {
+						name = "Codeium",
+						module = "codeium.blink",
+						async = true,
+						-- codeium declara " " y "\n" como trigger characters. Eso
+						-- reinicia el contexto en cada palabra/entrada y blink
+						-- oculta el menú cuando la fuente que disparó el trigger
+						-- no devuelve items (completion/init.lua), por eso el
+						-- autocompletado "desaparecía" al azar. Se quitan y
+						-- quedan solo los caracteres útiles.
+						override = {
+							get_trigger_characters = function()
+								return { '"', "`", "[", "]", "." }
+							end,
+						},
+					},
 					-- FUENTE BUFFER: autocompletado con símbolos del script actual
 					-- (funciones, variables y palabras ya escritas en el buffer),
 					-- útil cuando el LSP no está activo o tarda (debounce).
@@ -188,15 +210,27 @@ return {
 						columns = { { "label", "label_description", gap = 1 }, { "kind_icon", "kind", gap = 1 } },
 					},
 				},
-		documentation = {
-			auto_show = true,
-		},
+				documentation = {
+					auto_show = true,
+				},
 				ghost_text = {
 					enabled = false,
 				},
 			},
 
-			signature = { enabled = false },
+			-- AYUDA DE PARÁMETROS: aparece al llamar a una función (al escribir
+			-- "(" o cualquier trigger character) y al aceptar un completador.
+			-- Ventana pequeña a propósito: 4 líneas y 60 columnas para no tapar
+			-- la pantalla, sin documentación embebida.
+			signature = {
+				enabled = true,
+				window = {
+					border = "rounded",
+					max_width = 60,
+					max_height = 4,
+					show_documentation = false,
+				},
+			},
 		},
 		opts_extend = { "sources.default" },
 	},

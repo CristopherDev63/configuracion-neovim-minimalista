@@ -24,6 +24,7 @@ vim.opt.rtp:prepend(lazypath)
 require("core.options")
 require("core.performance") -- Optimización de archivos grandes
 require("core.keymaps")
+require("core.codeium") -- Interruptor de Codeium con estado persistente
 require("core.graphing") -- Cargar la funcionalidad de grafos ASCII
 require("core.help") -- Cargar ventana de ayuda personalizada
 
@@ -65,6 +66,7 @@ require("lazy").setup({
 	{ import = "plugins.trouble" }, -- Panel de problemas
 	{ import = "plugins.opencode" }, -- Integración con OpenCode AI
 	{ import = "plugins.avante" }, -- Asistente IA tipo Cursor (usa opencode vía ACP)
+	{ import = "plugins.codeium" }, -- Codeium (Windsurf) como fuente de autocompletado adicional
 	{ import = "plugins.leetcode" }, -- LeetCode para resolver problemas
 })
 
