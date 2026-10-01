@@ -51,6 +51,7 @@ require("lazy").setup({
 	{ import = "plugins.multicursor" }, -- Multi-cursor moderno
 	{ import = "plugins.advanced-writing" }, -- Multi-cursor, quick fix, code actions
 	{ import = "plugins.advanced-editing" }, -- Folding, indentation guides, bracket matching
+	{ import = "plugins.ufo" }, -- Plegado de código con nvim-ufo (manual)
 	{ import = "plugins.mason-minimal" }, -- Mason para instalar jdtls
 	{ import = "plugins.rst-sphinx" }, -- Soporte para reStructuredText y Sphinx
 	{ import = "plugins.error-lens" }, -- Diagnósticos estilo VS Code Error Lens
