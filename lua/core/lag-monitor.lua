@@ -157,33 +157,49 @@ local scheduled_count = 0
 local defer_fn_count = 0
 local max_backlog = 0
 
+-- Estos hooks envuelven CADA callback diferido del editor, así que solo se
+-- instalan mientras el perfilado está activo (si no, penalizan todo el día).
 local original_schedule = vim.schedule
-vim.schedule = function(fn, ...)
-  scheduled_count = scheduled_count + 1
-  original_schedule(function(...)
-    local t0 = start_time()
-    fn(...)
-    local elapsed = start_time() - t0
-    if elapsed > 16 then
-      vim.notify(string.format("[SCHEDULE] %dms en callback #%d", elapsed, scheduled_count), vim.log.levels.WARN)
+local original_defer_fn = vim.defer_fn
+local schedule_hooked = false
+
+local function install_schedule_hooks()
+  if schedule_hooked then return end
+  schedule_hooked = true
+
+  vim.schedule = function(fn, ...)
+    scheduled_count = scheduled_count + 1
+    original_schedule(function(...)
+      local t0 = start_time()
+      fn(...)
+      local elapsed = start_time() - t0
+      if elapsed > 16 then
+        vim.notify(string.format("[SCHEDULE] %dms en callback #%d", elapsed, scheduled_count), vim.log.levels.WARN)
+      end
+    end, ...)
+  end
+
+  vim.defer_fn = function(fn, delay)
+    defer_fn_count = defer_fn_count + 1
+    if delay > 50 then
+      max_backlog = math.max(max_backlog, delay)
     end
-  end, ...)
+    return original_defer_fn(function()
+      local t0 = start_time()
+      fn()
+      local elapsed = start_time() - t0
+      if elapsed > 16 then
+        vim.notify(string.format("[DEFER] %dms en callback #%d (delay=%dms)", elapsed, defer_fn_count, delay), vim.log.levels.WARN)
+      end
+    end, delay)
+  end
 end
 
-local original_defer_fn = vim.defer_fn
-vim.defer_fn = function(fn, delay)
-  defer_fn_count = defer_fn_count + 1
-  if delay > 50 then
-    max_backlog = math.max(max_backlog, delay)
-  end
-  return original_defer_fn(function()
-    local t0 = start_time()
-    fn()
-    local elapsed = start_time() - t0
-    if elapsed > 16 then
-      vim.notify(string.format("[DEFER] %dms en callback #%d (delay=%dms)", elapsed, defer_fn_count, delay), vim.log.levels.WARN)
-    end
-  end, delay)
+local function remove_schedule_hooks()
+  if not schedule_hooked then return end
+  vim.schedule = original_schedule
+  vim.defer_fn = original_defer_fn
+  schedule_hooked = false
 end
 
 -- ============================================================================
@@ -418,8 +434,10 @@ function M.toggle_profiling()
   config.profiling_enabled = not config.profiling_enabled
   if config.profiling_enabled then
     install_hooks()
+    install_schedule_hooks()
     vim.notify("[LagMonitor] Perfilado ACTIVADO — se miden todas las operaciones", vim.log.levels.INFO)
   else
+    remove_schedule_hooks()
     vim.notify("[LagMonitor] Perfilado DESACTIVADO", vim.log.levels.INFO)
   end
 end
@@ -482,6 +500,7 @@ end
 
 -- Restaurar todo
 function M.restore()
+  remove_schedule_hooks()
   vim.notify("[LagMonitor] Para restaurar: cierra y abre Neovim otra vez, o recarga con :Lazy reload", vim.log.levels.INFO)
 end
 
