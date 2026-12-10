@@ -2,51 +2,9 @@
 -- Edición Avanzada: Folding, Indentation, Bracket Matching, etc.
 return {
 
-	-- INDENTATION GUIDES - Líneas visuales de indentación
-	{
-		"lukas-reineke/indent-blankline.nvim",
-		event = "VeryLazy",
-		main = "ibl",
-		opts = {
-			indent = {
-				char = "│",
-				tab_char = "│",
-			},
-			scope = {
-				enabled = true,
-				show_start = false,
-				show_end = false,
-				injected_languages = false,
-				highlight = { "Function", "Label" },
-				priority = 500,
-			},
-			exclude = {
-				filetypes = {
-					"help",
-					"alpha",
-					"dashboard",
-					"neo-tree",
-					"Trouble",
-					"trouble",
-					"lazy",
-					"mason",
-					"notify",
-					"toggleterm",
-					"lazyterm",
-				},
-			},
-		},
-		config = function(_, opts)
-			require("ibl").setup(opts)
-
-			-- Colores personalizados
-			local hooks = require("ibl.hooks")
-			hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
-				vim.api.nvim_set_hl(0, "IblIndent", { fg = "#3a3a3a" })
-				vim.api.nvim_set_hl(0, "IblScope", { fg = "#569cd6" })
-			end)
-		end,
-	},
+	-- NOTA: las guías de indentación las dibuja mini.indentscope (plugins/ui.lua).
+	-- Aquí estaba indent-blankline.nvim con el mismo propósito: dos plugins
+	-- pintando lo mismo a la vez.
 
 	-- BRACKET MATCHING AVANZADO - Resaltado de paréntesis/llaves mejorado
 	-- DESACTIVADO: Causaba input lag severo (2.5s en callbacks)

@@ -20,7 +20,8 @@ local terminal_opts = {
 vim.o.autoread = true
 vim.opt.diffopt = "internal,filler,closeoff,indent-heuristic,algorithm:patience"
 
-local WATCH_MS = 1000
+local WATCH_MS = 1500
+local MAX_READ = 2 * 1024 * 1024 -- no leer archivos de más de 2 MB
 
 ---@type table<integer, { mtime: table?, lines: string[] }> Última versión vista en disco
 local on_disk = {}
@@ -36,6 +37,10 @@ local function mtime_of(stat)
 	return stat and { sec = stat.mtime.sec, nsec = stat.mtime.nsec } or nil
 end
 
+local function same_mtime(a, b)
+	return a == nil and b == nil or (a ~= nil and b ~= nil and a.sec == b.sec and a.nsec == b.nsec)
+end
+
 local function watch_disk()
 	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
 		local file = vim.api.nvim_buf_get_name(bufnr)
@@ -48,38 +53,46 @@ local function watch_disk()
 			local stat = vim.uv.fs_stat(file)
 			local seen = on_disk[bufnr]
 			if not seen then
-				on_disk[bufnr] = { mtime = mtime_of(stat), lines = read_file(file) }
-			elseif stat and not vim.deep_equal(mtime_of(stat), seen.mtime) then
-				local lines = read_file(file)
-				-- El mtime pudo cambiar sin que cambiara el contenido: si el archivo es
-				-- igual no hay nada que revisar, solo se refresca la marca de tiempo
-				if not vim.deep_equal(lines, seen.lines) then
-					pending[bufnr] = seen.lines
-					on_disk[bufnr] = { mtime = mtime_of(stat), lines = lines }
-
-					-- Si el disco ya coincide con el buffer fue el propio guardado, no opencode
-					if not vim.deep_equal(lines, vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)) then
-						-- Buffer sin cambios locales: se actualiza en el acto, sin depender de
-						-- checktime ni de tener el foco. Con cambios locales se avisa y no se toca.
-						if not vim.bo[bufnr].modified then
-							local win = vim.fn.bufwinid(bufnr)
-							local pos = win ~= -1 and vim.api.nvim_win_get_cursor(win) or { 1, 0 }
-							vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
-							vim.bo[bufnr].modified = false
-							if win ~= -1 then
-								vim.api.nvim_win_set_cursor(win, { math.max(1, math.min(pos[1], #lines)), pos[2] })
-							end
-						end
-						vim.notify(
-							"OpenCode editó "
-								.. vim.fn.fnamemodify(file, ":t")
-								.. " · :OpenCodeDiff para ver y aceptar",
-							vim.log.levels.INFO,
-							{ title = "OpenCode" }
-						)
-					end
+				on_disk[bufnr] = {
+					mtime = mtime_of(stat),
+					lines = (stat and stat.size <= MAX_READ) and read_file(file) or {},
+				}
+			elseif stat and not same_mtime(mtime_of(stat), seen.mtime) then
+				-- Archivo demasiado grande: solo se refresca la marca de tiempo
+				if stat.size > MAX_READ then
+					on_disk[bufnr] = { mtime = mtime_of(stat), lines = seen.lines }
 				else
-					on_disk[bufnr].mtime = mtime_of(stat)
+					local lines = read_file(file)
+					-- El mtime pudo cambiar sin que cambiara el contenido: si el archivo es
+					-- igual no hay nada que revisar, solo se refresca la marca de tiempo
+					if not vim.deep_equal(lines, seen.lines) then
+						pending[bufnr] = seen.lines
+						on_disk[bufnr] = { mtime = mtime_of(stat), lines = lines }
+
+						-- Si el disco ya coincide con el buffer fue el propio guardado, no opencode
+						if not vim.deep_equal(lines, vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)) then
+							-- Buffer sin cambios locales: se actualiza en el acto, sin depender de
+							-- checktime ni de tener el foco. Con cambios locales se avisa y no se toca.
+							if not vim.bo[bufnr].modified then
+								local win = vim.fn.bufwinid(bufnr)
+								local pos = win ~= -1 and vim.api.nvim_win_get_cursor(win) or { 1, 0 }
+								vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+								vim.bo[bufnr].modified = false
+								if win ~= -1 then
+									vim.api.nvim_win_set_cursor(win, { math.max(1, math.min(pos[1], #lines)), pos[2] })
+								end
+							end
+							vim.notify(
+								"OpenCode editó "
+									.. vim.fn.fnamemodify(file, ":t")
+									.. " · :OpenCodeDiff para ver y aceptar",
+								vim.log.levels.INFO,
+								{ title = "OpenCode" }
+							)
+						end
+					else
+						on_disk[bufnr].mtime = mtime_of(stat)
+					end
 				end
 			end
 		else
@@ -101,6 +114,7 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 return {
 	{
 		"nickjvandyke/opencode.nvim",
+		event = "VeryLazy", -- registra sus keymaps y comandos al arrancar la UI
 		dependencies = {
 			"plenary.nvim",
 			{

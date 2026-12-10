@@ -58,9 +58,14 @@ keymap.set("i", "<Down>", "<nop>", { desc = "Desactivar flecha abajo" })
 keymap.set("i", "<Left>", "<nop>", { desc = "Desactivar flecha izquierda" })
 keymap.set("i", "<Right>", "<nop>", { desc = "Desactivar flecha derecha" })
 
--- Atajo para formatear con Ctrl+J
+-- Atajo para formatear con Ctrl+J (conform.nvim, con fallback al LSP)
 keymap.set("n", "<C-J>", function()
-	require("conform").format({ async = true })
+	local ok, conform = pcall(require, "conform")
+	if not ok then
+		vim.notify("conform.nvim no está disponible", vim.log.levels.WARN)
+		return
+	end
+	conform.format({ async = true, lsp_format = "fallback" })
 end, { desc = "🎨 Formatear código" })
 
 -- Diagnosticar estado LSP
@@ -101,7 +106,7 @@ keymap.set("n", "<leader>wo", open_in_chrome, { desc = "🌐 Abrir en Chrome" })
 -- Mapeos con F-keys
 keymap.set("n", "<F7>", open_in_chrome, { desc = "🌐 Abrir en Chrome" })
 
--- Ejecutar archivo en toggleterm (carga temprana)
+-- Ejecutar archivo en terminal flotante (snacks.terminal: ya viene con opencode)
 keymap.set("n", "<leader>r", function()
 	local file = vim.fn.expand("%")
 	local cmd = ""
@@ -112,8 +117,13 @@ keymap.set("n", "<leader>r", function()
 	elseif file:match("%.sh$") then
 		cmd = "bash " .. file
 	else
-		print("Tipo de archivo no soportado")
+		vim.notify("Tipo de archivo no soportado", vim.log.levels.WARN)
 		return
 	end
-	require("toggleterm").exec(cmd)
+	require("snacks.terminal").open(cmd, { win = { position = "float" } })
 end, { desc = "▶️ Ejecutar archivo en terminal" })
+
+-- Terminal flotante (reemplaza a toggleterm)
+keymap.set({ "n", "t" }, "<C-\\>", function()
+	require("snacks.terminal").toggle(nil, { win = { position = "float" } })
+end, { desc = "Terminal flotante" })

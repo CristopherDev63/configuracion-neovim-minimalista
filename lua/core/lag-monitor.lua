@@ -457,8 +457,9 @@ function M.kill(what)
     vim.notify("[LagMonitor] illuminate DESTRUIDO", vim.log.levels.INFO)
   end
   if what == "indentblankline" or what == "all" then
-    pcall(require("ibl").setup, { indent = { char = "│" }, scope = { enabled = false } })
-    vim.notify("[LagMonitor] indent-blankline scope DESACTIVADO", vim.log.levels.INFO)
+    -- mini.indentscope se desactiva por buffer
+    vim.b.miniindentscope_disable = true
+    vim.notify("[LagMonitor] guías de indentación DESACTIVADAS (mini.indentscope)", vim.log.levels.INFO)
   end
   if what == "blink" or what == "all" then
     -- Solo desactivar blink temporalmente

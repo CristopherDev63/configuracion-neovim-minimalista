@@ -2,6 +2,9 @@ return {
 	{
 		"nvim-telescope/telescope.nvim",
 		cmd = "Telescope", -- (Optimización Radical) Cargar solo al usar el comando
+		keys = {
+			{ "<C-p>", desc = "Buscar archivos" },
+		},
 		dependencies = { "nvim-lua/plenary.nvim" },
 		config = function()
 			require("telescope").setup({

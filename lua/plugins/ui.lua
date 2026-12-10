@@ -5,6 +5,7 @@ return {
   {
     "nvim-lualine/lualine.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
+    event = "VeryLazy",
     opts = {
       options = {
         theme = "gruvbox-dark",
@@ -18,6 +19,7 @@ return {
   {
     "echasnovski/mini.indentscope",
     version = false,
+    event = "VeryLazy",
     config = function()
       require("mini.indentscope").setup({
         symbol = "▏",

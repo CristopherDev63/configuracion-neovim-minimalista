@@ -5,20 +5,18 @@ local g = vim.g
 -- Evita llenar tus carpetas de proyecto con .swp o archivos ~
 local swap_dir = vim.fn.stdpath("data") .. "/swap"
 local undo_dir = vim.fn.stdpath("data") .. "/undo"
-local backup_dir = vim.fn.stdpath("data") .. "/backup"
 
 -- Crear directorios si no existen
 if vim.fn.isdirectory(swap_dir) == 0 then vim.fn.mkdir(swap_dir, "p") end
 if vim.fn.isdirectory(undo_dir) == 0 then vim.fn.mkdir(undo_dir, "p") end
-if vim.fn.isdirectory(backup_dir) == 0 then vim.fn.mkdir(backup_dir, "p") end
 
 opt.swapfile = true
 opt.directory = swap_dir
 opt.undofile = true
 opt.undodir = undo_dir
-opt.backup = true
-opt.backupdir = backup_dir
-opt.writebackup = true
+-- Sin copias de seguridad: cada guardado duplicaba el archivo en disco
+opt.backup = false
+opt.writebackup = false
 
 -- Opciones de visualización
 opt.number = true
@@ -74,7 +72,7 @@ g.loaded_node_provider = 0
 
 -- Configuración para autoread
 vim.o.autoread = true
-vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "FocusGained" }, {
+vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained" }, {
   command = "if mode() != 'c' | checktime | endif",
   pattern = { "*" },
 })

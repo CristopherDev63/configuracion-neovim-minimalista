@@ -1,6 +1,7 @@
 return {
   {
     "stevearc/oil.nvim",
+    lazy = false, -- reemplaza a netrw: debe existir antes de abrir directorios
     opts = {
       default_file_explorer = true,
       columns = {

@@ -4,6 +4,12 @@
 return {
 	{
 		"nvim-lua/plenary.nvim",
+		-- La cheat sheet se registra por comando/atajo: no bloquea el arranque.
+		cmd = { "Cheat", "CheatCompact", "CheatCategory", "CheatStartToggle" },
+		keys = {
+			{ "<leader>?", desc = "Cheat sheet de atajos" },
+			{ "<leader><leader>?", desc = "Cheat sheet compacto" },
+		},
 		config = function()
 			-- ========== FUNCIÓN PARA MOSTRAR CHEAT SHEET ==========
 			local function show_keymaps_cheatsheet()
@@ -91,16 +97,13 @@ return {
 │ <leader>ld      🔍 Diagnosticar estado LSP                        │
 └─────────────────────────────────────────────────────────────────────┘
 
-🤖 AUTOCOMPLETADO INTELIGENTE (CODEIUM + LSP)
+🤖 AUTOCOMPLETADO (LSP + BUFFER + RUTAS)
 ┌─────────────────────────────────────────────────────────────────────┐
 │ Tab             ⬇️ Siguiente sugerencia en menú                     │
 │ Shift+Tab       ⬆️ Sugerencia anterior en menú                     │
 │ Enter           ✅ Aceptar sugerencia seleccionada                 │
 │ Ctrl+Space      🔍 Mostrar autocompletado manual                   │
 │ Ctrl+E          ❌ Cerrar menú autocompletado                      │
-│ Enter           ✅ Confirmar selección                             │
-│ Ctrl+J          ⬇️ Siguiente opción (CMP)                          │
-│ Ctrl+K          ⬆️ Opción anterior (CMP)                           │
 └─────────────────────────────────────────────────────────────────────┘
 
 📝 INDENTACIÓN INTELIGENTE

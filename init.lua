@@ -24,51 +24,58 @@ vim.opt.rtp:prepend(lazypath)
 require("core.options")
 require("core.performance") -- Optimización de archivos grandes
 require("core.keymaps")
-require("core.codeium") -- Interruptor de Codeium con estado persistente
 require("core.graphing") -- Cargar la funcionalidad de grafos ASCII
 require("core.help") -- Cargar ventana de ayuda personalizada
 
 require("lazy").setup({
+	{ import = "plugins.theme" }, -- Tema (lazy = false, priority = 1000)
 	{ import = "plugins.markdown-preview" },
-	-- { import = "plugins.alpha" }, -- Pantalla de bienvenida
 	{ import = "plugins.ui" },
 	{ import = "plugins.oil" }, -- Gestión de archivos pro (reemplaza NERDTree)
-	{ import = "plugins.csv-view" }, -- Visualización de CSV/Excel
 	{ import = "plugins.spectre" }, -- Buscar y reemplazar masivo
 	{ import = "plugins.treesitter" },
 	{ import = "plugins.telescope" },
-	{ import = "plugins.blink" }, -- Autocompletado rápido (tipo VS Code)
-	-- { import = "plugins.supermaven" }, -- IA desactivada por lentitud
+	{ import = "plugins.blink" }, -- Autocompletado LSP/buffer/rutas/snippets
 	{ import = "plugins.lsp" },
+	{ import = "plugins.conform" }, -- Formateo con <C-J>
 	{ import = "plugins.keymaps-cheatsheet" },
 	{ import = "plugins.which-key" },
 	{ import = "plugins.fugitive" },
 	{ import = "plugins.gitsigns" },
-	{ import = "plugins.nerdtree" }, -- Agregado el plugin de NERDTree
+	{ import = "plugins.codediff" }, -- Diff estilo VS Code para revisar lo de opencode
 
-	-- NUEVOS: Funcionalidades avanzadas como VS Code
-	{ import = "plugins.visual-modes" }, -- Zen mode, minimap, breadcrumbs, sticky scroll
-	{ import = "plugins.multicursor" }, -- Multi-cursor moderno
-	{ import = "plugins.advanced-writing" }, -- Multi-cursor, quick fix, code actions
-	{ import = "plugins.advanced-editing" }, -- Folding, indentation guides, bracket matching
+	-- Funcionalidades avanzadas
+	{ import = "plugins.visual-modes" }, -- Zen mode
+	{ import = "plugins.multicursor" }, -- Multi-cursor (desactivado en su spec)
+	{ import = "plugins.advanced-writing" }, -- Code actions, autopairs, surround, comment, emmet
+	{ import = "plugins.advanced-editing" }, -- Colorizer, illuminate, textobj
 	{ import = "plugins.ufo" }, -- Plegado de código con nvim-ufo (manual)
 	{ import = "plugins.mason-minimal" }, -- Mason para instalar jdtls
-	{ import = "plugins.rst-sphinx" }, -- Soporte para reStructuredText y Sphinx
 	{ import = "plugins.error-lens" }, -- Diagnósticos estilo VS Code Error Lens
-	{ import = "plugins.toggleterm" }, -- Terminal integrada y ejecutor de código
-	{ import = "plugins.iron" }, -- REPL interactivo para Python
-	{ import = "plugins.transparent" }, -- Fondo transparente
 	{ import = "plugins.bufferline" }, -- Pestañas minimalistas (buffers)
 	{ import = "plugins.icons" }, -- Iconos de archivo (nvim-web-devicons)
-	{ import = "plugins.emmet" }, -- Expansión rápida de HTML/CSS
-	{ import = "plugins.liveserver" }, -- Live Server con auto-reload
-	{ import = "plugins.theme" }, -- Tema de colores (OceanicNext)
 	{ import = "plugins.dap" }, -- Debugging tipo VSCode
 	{ import = "plugins.trouble" }, -- Panel de problemas
 	{ import = "plugins.opencode" }, -- Integración con OpenCode AI
-	{ import = "plugins.avante" }, -- Asistente IA tipo Cursor (usa opencode vía ACP)
-	{ import = "plugins.codeium" }, -- Codeium (Windsurf) como fuente de autocompletado adicional
-	{ import = "plugins.leetcode" }, -- LeetCode para resolver problemas
+}, {
+	-- Todo lazy por defecto: cada plugin se carga por event/cmd/ft/keys o al
+	-- hacer require() de alguno de sus módulos (lazy.nvim lo resuelve solo).
+	defaults = { lazy = true },
+	ui = { border = "rounded" },
+	performance = {
+		rtp = {
+			disabled_plugins = {
+				"gzip",
+				"matchit",
+				"matchparen",
+				"netrwPlugin",
+				"tarPlugin",
+				"tohtml",
+				"tutor",
+				"zipPlugin",
+			},
+		},
+	},
 })
 
 -- Cargar autocomandos después de los plugins

@@ -1,26 +1,29 @@
 -- 2. PROTECCIÓN CONTRA ARCHIVOS GRANDES (Optimización Radical)
 -- Desactiva cosas pesadas si el archivo supera 100KB o 5000 líneas
+local MAX_SIZE = 100 * 1024
+local MAX_LINES = 5000
+
 local group = vim.api.nvim_create_augroup("BigFileDisable", { clear = true })
 
-vim.api.nvim_create_autocmd("BufReadPre", {
+vim.api.nvim_create_autocmd("BufReadPost", {
 	group = group,
 	callback = function(ev)
-		local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(ev.buf))
-		local line_count = vim.api.nvim_buf_line_count(ev.buf)
-		
-		if (ok and stats and stats.size > 100 * 1024) or line_count > 5000 then 
-			print("⚠️  Archivo pesado detectado. Aplicando modo de alto rendimiento.")
-			
-			-- Desactivar Treesitter
-			pcall(vim.treesitter.stop, ev.buf)
-			
-			-- Desactivar opciones costosas
-			vim.opt_local.foldmethod = "manual"
-			vim.opt_local.spell = false
-			vim.opt_local.swapfile = false
-			vim.opt_local.syntax = "off"
-			vim.opt_local.undofile = false
+		local file = vim.api.nvim_buf_get_name(ev.buf)
+		local stat = file ~= "" and (vim.uv or vim.loop).fs_stat(file) or nil
+		local big = (stat and stat.size > MAX_SIZE) or vim.api.nvim_buf_line_count(ev.buf) > MAX_LINES
+		if not big then
+			return
 		end
+
+		-- Desactivar Treesitter y opciones costosas solo en este buffer
+		pcall(vim.treesitter.stop, ev.buf)
+		vim.bo[ev.buf].swapfile = false
+		vim.bo[ev.buf].undofile = false
+		vim.bo[ev.buf].spell = false
+		vim.bo[ev.buf].foldmethod = "manual"
+		vim.bo[ev.buf].syntax = "off"
+
+		vim.notify("Archivo pesado: modo de alto rendimiento", vim.log.levels.INFO, { title = "Neovim" })
 	end,
 })
 
@@ -43,14 +46,12 @@ end, {})
 -- 4. BOTÓN DE PÁNICO (Optimización Extrema - Paso 4)
 -- Comando: :LspKillAll (Para cuando el sistema se calienta demasiado)
 vim.api.nvim_create_user_command("LspKillAll", function()
-    for _, client in ipairs(vim.lsp.get_active_clients()) do
-        client.stop()
+    for _, client in ipairs(vim.lsp.get_clients()) do
+        client:stop()
     end
     print("🛑 Todos los servidores LSP han sido detenidos para enfriar el sistema.")
 end, {})
 
--- Autoguardado automático al cambiar de foco (Útil para no perder trabajo)
-vim.api.nvim_create_autocmd({ "FocusLost", "BufLeave" }, {
-	pattern = "*",
-	command = "silent! wa",
-})
+-- NOTA: aquí había un autoguardado global en FocusLost/BufLeave ("silent! wa").
+-- Se quitó: escribía el buffer sin pedirlo y estropeaba la revisión de cambios
+-- de opencode (no se podía rechazar un hunk ya guardado).

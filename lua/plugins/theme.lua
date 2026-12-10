@@ -4,16 +4,17 @@ return {
     lazy = false,
     priority = 1000,
     config = function()
-      -- Configuración predeterminada de Kanagawa
       require("kanagawa").setup({
-        compile = false,             -- compila el tema para un inicio más rápido
+        -- compile = true genera una caché Lua del tema: el arranque pasa a ser
+        -- mucho más rápido (la primera vez compila, luego carga la caché).
+        compile = true,
         undercurl = true,            -- habilita undercurls
         commentStyle = { italic = true },
         functionStyle = {},
         keywordStyle = { italic = true },
         statementStyle = { bold = true },
         typeStyle = {},
-        transparent = false,         -- fondo no transparente
+        transparent = true,          -- fondo transparente nativo (antes lo hacía transparent.nvim)
         dimInactive = false,         -- atenúa ventanas inactivas
         terminalColors = true,       -- define vim.g.terminal_color_*
         colors = {

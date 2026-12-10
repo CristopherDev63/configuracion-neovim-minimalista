@@ -2,6 +2,12 @@ return {
 	{
 		"nvim-pack/nvim-spectre",
 		dependencies = { "nvim-lua/plenary.nvim" },
+		cmd = "Spectre",
+		keys = {
+			{ "<leader>ss", desc = "Buscar y reemplazar (Spectre)" },
+			{ "<leader>sw", mode = { "n", "v" }, desc = "Buscar palabra actual" },
+			{ "<leader>sp", desc = "Buscar en archivo actual" },
+		},
 		config = function()
 			require("spectre").setup({
 				color_devicons = true,

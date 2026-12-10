@@ -14,70 +14,9 @@ return {
 		end,
 	},
 
-	-- TROUBLE - Panel de diagnósticos y quickfix mejorado
-	{
-		"folke/trouble.nvim",
-		dependencies = { "nvim-tree/nvim-web-devicons" },
-		opts = {
-			position = "bottom",
-			height = 10,
-			width = 50,
-			icons = true,
-			mode = "workspace_diagnostics",
-			severity = nil,
-			fold_open = "",
-			fold_closed = "",
-			group = true,
-			padding = true,
-			cycle_results = true,
-			action_keys = {
-				close = "q",
-				cancel = "<esc>",
-				refresh = "r",
-				jump = { "<cr>", "<tab>" },
-				open_split = { "<c-x>" },
-				open_vsplit = { "<c-s-v>" },
-				open_tab = { "<c-t>" },
-				jump_close = { "o" },
-				toggle_mode = "m",
-				switch_severity = "s",
-				toggle_preview = "P",
-				hover = "K",
-				preview = "p",
-				close_folds = { "zM", "zm" },
-				open_folds = { "zR", "zr" },
-				toggle_fold = { "zA", "za" },
-				previous = "k",
-				next = "j",
-			},
-			multiline = true,
-			indent_lines = true,
-			win_config = { border = "single" },
-			auto_open = false,
-			auto_close = false,
-			auto_preview = true,
-			auto_fold = false,
-			auto_jump = { "lsp_definitions" },
-			signs = {
-				error = "",
-				warning = "",
-				hint = "",
-				information = "",
-				other = "",
-			},
-			use_diagnostic_signs = false,
-		},
-		keys = {
-			{ "<leader>xx", "<cmd>TroubleToggle<cr>", desc = "Toggle Trouble" },
-			{ "<leader>xw", "<cmd>TroubleToggle workspace_diagnostics<cr>", desc = "Workspace Diagnostics" },
-			{ "<leader>xd", "<cmd>TroubleToggle document_diagnostics<cr>", desc = "Document Diagnostics" },
-			{ "<leader>xq", "<cmd>TroubleToggle quickfix<cr>", desc = "Quickfix" },
-			{ "<leader>xl", "<cmd>TroubleToggle loclist<cr>", desc = "Location List" },
-			{ "gR", "<cmd>TroubleToggle lsp_references<cr>", desc = "LSP References" },
-		},
-	},
-
-
+	-- NOTA: trouble.nvim se configura en plugins/trouble.lua (API v3).
+	-- Aquí había un spec duplicado con la API vieja (TroubleToggle), que ya
+	-- no existe y rompía los atajos.
 
 	-- AUTO-PAIRS - Cierre automático de paréntesis, llaves, etc.
 	{
@@ -158,7 +97,7 @@ return {
 	-- EMMET - Expansión HTML/CSS rápida
 	{
 		"mattn/emmet-vim",
-		ft = { "html", "css", "javascript", "javascriptreact", "typescript", "typescriptreact", "vue", "svelte" },
+		ft = { "html", "css", "javascript", "javascriptreact", "typescript", "typescriptreact", "vue", "svelte", "xml", "svg" },
 		config = function()
 			vim.g.user_emmet_leader_key = "<C-e>"
 			vim.g.user_emmet_install_global = 0

@@ -4,9 +4,9 @@ return {
 		dependencies = {
 			"L3MON4D3/LuaSnip",
 			"rafamadriz/friendly-snippets",
-			{ "saghen/blink.compat", version = "*", opts = {} },
 		},
 		version = "*",
+		event = { "InsertEnter", "CmdlineEnter" },
 
 		config = function(_, opts)
 			-- Configuración de TRANSPARENCIA para el menú de autocompletado
@@ -40,12 +40,8 @@ return {
 		end,
 
 		opts = {
-			-- DESACTIVAR autocompletado en comentarios y prompts.
-			-- En los buffers de Avante (Avante, AvanteInput, AvantePromptInput)
-			-- el autocompletado se fuerza SIEMPRE activo, sin importar el
-			-- buftype (nofile/prompt), para que funcionen las fuentes.
+			-- DESACTIVAR autocompletado en prompts (buftype = prompt).
 			enabled = function()
-				if vim.bo.filetype:match("^Avante") then return true end
 				return vim.bo.buftype ~= "prompt"
 			end,
 
@@ -87,42 +83,12 @@ return {
 			},
 
 			sources = {
-				-- "codeium" se AGREGA al final: fuente de IA adicional que no
-				-- desplaza a las demás (async = el menú no espera a Codeium).
-				default = { "lsp", "path", "buffer", "snippets", "avante_commands", "avante_files", "avante_mentions", "avante_shortcuts", "codeium" },
-				-- Garantiza que en el chat de Avante la fuente `buffer` (símbolos
-				-- del script abierto) esté SIEMPRE disponible.
-				per_filetype = {
-					AvanteInput = { inherit_defaults = true, "buffer" },
-					AvantePromptInput = { inherit_defaults = true, "buffer" },
-				},
+				default = { "lsp", "path", "buffer", "snippets" },
 				providers = {
-					-- CODEIUM (Windsurf): sugerencias de IA como fuente extra.
-					-- No quita ninguna fuente existente, solo se suma al final.
-					-- Se puede apagar/encender con <leader>iw o :CodeiumToggle
-					-- (el estado se guarda, ver lua/core/codeium.lua).
-					codeium = {
-						name = "Codeium",
-						module = "codeium.blink",
-						async = true,
-						-- codeium declara " " y "\n" como trigger characters. Eso
-						-- reinicia el contexto en cada palabra/entrada y blink
-						-- oculta el menú cuando la fuente que disparó el trigger
-						-- no devuelve items (completion/init.lua), por eso el
-						-- autocompletado "desaparecía" al azar. Se quitan y
-						-- quedan solo los caracteres útiles.
-						override = {
-							get_trigger_characters = function()
-								return { '"', "`", "[", "]", "." }
-							end,
-						},
-					},
 					-- FUENTE BUFFER: autocompletado con símbolos del script actual
 					-- (funciones, variables y palabras ya escritas en el buffer),
 					-- útil cuando el LSP no está activo o tarda (debounce).
-					-- Con get_bufnrs se indexan SOLO archivos reales, lo que permite
-					-- usar estos símbolos también en el chat de Avante/opencode
-					-- (escribir el nombre de una función/clase sin teclearlo).
+					-- Con get_bufnrs se indexan SOLO archivos reales.
 					buffer = {
 						name = "buffer",
 						score_offset = 90, -- Justo debajo de LSP (100), por encima de snippets (80)
@@ -142,31 +108,6 @@ return {
 								return bufs
 							end,
 						},
-					},
-					-- Fuentes de avante.nvim (mentions @, comandos / y shortcuts #)
-					avante_commands = {
-						name = "avante_commands",
-						module = "blink.compat.source",
-						score_offset = 90,
-						opts = {},
-					},
-					avante_files = {
-						name = "avante_files",
-						module = "blink.compat.source",
-						score_offset = 100,
-						opts = {},
-					},
-					avante_mentions = {
-						name = "avante_mentions",
-						module = "blink.compat.source",
-						score_offset = 1000,
-						opts = {},
-					},
-					avante_shortcuts = {
-						name = "avante_shortcuts",
-						module = "blink.compat.source",
-						score_offset = 1000,
-						opts = {},
 					},
 					lsp = { score_offset = 100 },
 					-- RUTAS: Prioridad muy alta y priorizamos carpetas

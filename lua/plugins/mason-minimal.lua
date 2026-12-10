@@ -4,6 +4,7 @@
 return {
 	{
 		"williamboman/mason.nvim",
+		cmd = { "Mason", "MasonInstall", "MasonLog", "MasonUpdate" },
 		config = function()
 			require("mason").setup()
 		end,
@@ -11,6 +12,7 @@ return {
 	{
 		"williamboman/mason-lspconfig.nvim",
 		dependencies = { "williamboman/mason.nvim" },
+		event = "VeryLazy", -- revisa/instala los LSP una vez arrancado, sin bloquear
 		config = function()
 			require("mason-lspconfig").setup({
 				ensure_installed = { "ts_ls", "jdtls" },
