@@ -1,3 +1,5 @@
+-- multicursor.nvim usa <leader>d, <leader>n, <leader>s, <leader>x, <leader>q como
+-- teclas sueltas en normal/visual: si se reactiva, rompe los grupos de which-key.
 return {
   "jake-stewart/multicursor.nvim",
   enabled = false, -- Desactivado temporalmente por conflicto con V+>/V+<

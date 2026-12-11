@@ -26,9 +26,10 @@ vim.api.nvim_create_autocmd("FileType", {
 		vim.opt_local.shiftwidth = 4
 		vim.opt_local.expandtab = true
 
-		-- Atajos específicos para PHP
-		vim.keymap.set("n", "<leader>dd", ":!php -l %<CR>", { buffer = true, desc = "Verificar sintaxis PHP" })
-		vim.keymap.set("n", "<leader>db", ":!php -f %<CR>", { buffer = true, desc = "Ejecutar archivo PHP" })
+		-- Atajos específicos para PHP (bajo <leader>l = Lenguaje,
+		-- para no pisar <leader>db/dd del grupo Debug)
+		vim.keymap.set("n", "<leader>lc", ":!php -l %<CR>", { buffer = true, desc = "PHP: Verificar sintaxis" })
+		vim.keymap.set("n", "<leader>lp", ":!php -f %<CR>", { buffer = true, desc = "PHP: Ejecutar archivo" })
 	end,
 })
 
@@ -61,12 +62,13 @@ vim.api.nvim_create_autocmd("FileType", {
 		vim.opt_local.shiftwidth = 2
 		vim.opt_local.expandtab = true
 
-		-- Atajos específicos para SQL
+		-- Atajo específico para SQL (bajo <leader>l = Lenguaje,
+		-- para no pisar <leader>ds del grupo Debug)
 		vim.keymap.set(
 			"n",
-			"<leader>ds",
+			"<leader>ls",
 			":!mysql -u root -p < %<CR>",
-			{ buffer = true, desc = "Ejecutar consulta MySQL" }
+			{ buffer = true, desc = "SQL: Ejecutar consulta" }
 		)
 		end,
 	})

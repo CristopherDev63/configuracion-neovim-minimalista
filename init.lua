@@ -26,6 +26,7 @@ require("core.performance") -- Optimización de archivos grandes
 require("core.keymaps")
 require("core.graphing") -- Cargar la funcionalidad de grafos ASCII
 require("core.help") -- Cargar ventana de ayuda personalizada
+require("core.tools") -- Menú de herramientas por nombre (:Tools)
 
 require("lazy").setup({
 	{ import = "plugins.theme" }, -- Tema (lazy = false, priority = 1000)
@@ -38,7 +39,6 @@ require("lazy").setup({
 	{ import = "plugins.blink" }, -- Autocompletado LSP/buffer/rutas/snippets
 	{ import = "plugins.lsp" },
 	{ import = "plugins.conform" }, -- Formateo con <C-J>
-	{ import = "plugins.keymaps-cheatsheet" },
 	{ import = "plugins.which-key" },
 	{ import = "plugins.fugitive" },
 	{ import = "plugins.gitsigns" },

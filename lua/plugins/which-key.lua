@@ -6,6 +6,24 @@ return {
 		vim.o.timeoutlen = 300
 	end,
 	opts = {
+		-- Nombres de los grupos: al pulsar <Space> se ve +Debug, +Git, etc.
+		spec = {
+			{ "<leader>d", group = "Debug" },
+			{ "<leader>g", group = "Git" },
+			{ "<leader>s", group = "Buscar / reemplazar" },
+			{ "<leader>x", group = "Problemas" },
+			{ "<leader>m", group = "Markdown" },
+			{ "<leader>o", group = "OpenCode (IA)" },
+			{ "<leader>l", group = "LSP / Lenguaje" },
+			{ "<leader>L", group = "Rendimiento" },
+			{ "<leader>r", group = "Ejecutar" },
+			{ "<leader>w", group = "Web" },
+			{ "<leader>f", group = "Formatear" },
+			{ "<leader>h", group = "Ayuda" },
+			{ "<leader>n", group = "Archivos" },
+			{ "<leader>c", group = "Código" },
+			{ "<leader>z", group = "Zen" },
+		},
 		plugins = {
 			marks = true,
 			registers = true,
@@ -54,7 +72,7 @@ return {
 		},
 		show_help = true,
 		triggers = {
-			{ "<auto>", mode = { "n", "o" } },
+			{ "<auto>", mode = { "n", "v", "o" } },
 		},
 	},
 }

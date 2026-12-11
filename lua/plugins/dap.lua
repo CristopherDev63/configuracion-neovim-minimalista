@@ -1,15 +1,15 @@
 local function setup_dap_keymaps(bufnr)
   local opts = { buffer = bufnr, silent = true }
-  vim.keymap.set("n", "<F5>", require("dap").continue, opts)
-  vim.keymap.set("n", "<F10>", require("dap").step_over, opts)
-  vim.keymap.set("n", "<F11>", require("dap").step_into, opts)
-  vim.keymap.set("n", "<F12>", require("dap").step_out, opts)
-  vim.keymap.set("n", "<leader>db", require("dap").toggle_breakpoint, opts)
-  vim.keymap.set("n", "<leader>dc", require("dap").continue, opts)
-  vim.keymap.set("n", "<leader>dK", require("dap").up, opts)
-  vim.keymap.set("n", "<leader>dJ", require("dap").down, opts)
-  vim.keymap.set("n", "<leader>dr", require("dap").repl.toggle, opts)
-  vim.keymap.set("n", "<leader>di", require("dap.ui.widgets").hover, opts)
+  vim.keymap.set("n", "<F5>", require("dap").continue, vim.tbl_extend("force", opts, { desc = "DAP: Continuar" }))
+  vim.keymap.set("n", "<F10>", require("dap").step_over, vim.tbl_extend("force", opts, { desc = "DAP: Step over" }))
+  vim.keymap.set("n", "<F11>", require("dap").step_into, vim.tbl_extend("force", opts, { desc = "DAP: Step into" }))
+  vim.keymap.set("n", "<F12>", require("dap").step_out, vim.tbl_extend("force", opts, { desc = "DAP: Step out" }))
+  vim.keymap.set("n", "<leader>db", require("dap").toggle_breakpoint, vim.tbl_extend("force", opts, { desc = "DAP: Toggle breakpoint" }))
+  vim.keymap.set("n", "<leader>dc", require("dap").continue, vim.tbl_extend("force", opts, { desc = "DAP: Continuar" }))
+  vim.keymap.set("n", "<leader>dK", require("dap").up, vim.tbl_extend("force", opts, { desc = "DAP: Subir frame" }))
+  vim.keymap.set("n", "<leader>dJ", require("dap").down, vim.tbl_extend("force", opts, { desc = "DAP: Bajar frame" }))
+  vim.keymap.set("n", "<leader>dr", require("dap").repl.toggle, vim.tbl_extend("force", opts, { desc = "DAP: Toggle REPL" }))
+  vim.keymap.set("n", "<leader>di", require("dap.ui.widgets").hover, vim.tbl_extend("force", opts, { desc = "DAP: Inspeccionar" }))
 end
 
 return {
