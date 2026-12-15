@@ -32,26 +32,25 @@ return {
 
     local servers = {
       pyright = {
-        -- uv y cualquier venv estándar: busca `.venv` desde la raíz del
-        -- proyecto hacia arriba (o usa VIRTUAL_ENV si hay uno activado) y
-        -- apunta pyright a sus site-packages. Sin esto, pyright no ve los
-        -- paquetes instalados y marca los imports como no resueltos.
+        -- uv y cualquier venv estándar: resuelve el intérprete de `.venv`
+        -- desde la raíz del proyecto (o VIRTUAL_ENV) con la misma lógica que
+        -- core/python.lua. pyright ignora `python.venv` como ajuste del
+        -- language server; el que sí respeta es `python.pythonPath`.
         before_init = function(_, config)
           local root = config.root_dir or vim.uv.cwd()
-          local venv = vim.fs.find(".venv", { path = root, upward = true, type = "directory" })[1]
-            or vim.env.VIRTUAL_ENV
-          if venv then
+          local python = require("core.python").interpreter(root)
+          if python then
             config.settings = config.settings or {}
             config.settings.python = config.settings.python or {}
-            config.settings.python.venvPath = vim.fs.dirname(venv)
-            config.settings.python.venv = vim.fs.basename(venv)
+            config.settings.python.pythonPath = python
           end
         end,
         settings = {
           python = {
             analysis = {
-              autoSearchPaths = false,
-              useLibraryCodeForTypes = false,
+              -- Autocompletado/tipos de dependencias sin stubs y layout src/
+              autoSearchPaths = true,
+              useLibraryCodeForTypes = true,
               diagnosticMode = "openFilesOnly",
             },
           },

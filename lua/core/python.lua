@@ -14,9 +14,10 @@ local function start_dir()
 	return vim.uv.cwd()
 end
 
--- Carpeta del venv más cercano: .venv hacia arriba, o VIRTUAL_ENV activo
-local function venv_dir()
-	local found = vim.fs.find(".venv", { path = start_dir(), upward = true, type = "directory" })[1]
+-- Carpeta del venv más cercano: .venv hacia arriba, o VIRTUAL_ENV activo.
+-- Si se pasa `dir`, busca desde esa carpeta en vez del buffer actual.
+function M.venv_dir(dir)
+	local found = vim.fs.find(".venv", { path = dir or start_dir(), upward = true, type = "directory" })[1]
 	if found then
 		return found
 	end
@@ -25,14 +26,15 @@ local function venv_dir()
 	end
 end
 
--- Intérprete del venv, o nil si no hay ninguno
-function M.interpreter()
-	local dir = venv_dir()
-	if not dir then
+-- Intérprete del venv, o nil si no hay ninguno.
+-- Si se pasa `dir`, busca desde esa carpeta en vez del buffer actual.
+function M.interpreter(dir)
+	local venv = M.venv_dir(dir)
+	if not venv then
 		return nil
 	end
 	for _, rel in ipairs({ "bin/python", "bin/python3", "Scripts/python.exe" }) do
-		local path = dir .. "/" .. rel
+		local path = venv .. "/" .. rel
 		if vim.uv.fs_stat(path) then
 			return path
 		end
