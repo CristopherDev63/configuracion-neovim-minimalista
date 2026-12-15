@@ -20,6 +20,11 @@ return {
 				markdown = { "prettierd", "prettier" },
 				sh = { "shfmt" },
 			},
+			formatters = {
+				-- Si el venv del proyecto trae ruff/black, usar esos
+				ruff_format = { command = function() return require("core.python").tool("ruff") end },
+				black = { command = function() return require("core.python").tool("black") end },
+			},
 			default_format_opts = {
 				lsp_format = "fallback",
 				timeout_ms = 2000,

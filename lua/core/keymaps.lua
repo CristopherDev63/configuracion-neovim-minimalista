@@ -1,3 +1,5 @@
+local python = require("core.python")
+
 -- Función para ejecutar código según el tipo de archivo (ahora con F9)
 local function execute_code_based_on_filetype()
 	local filetype = vim.bo.filetype
@@ -7,7 +9,8 @@ local function execute_code_based_on_filetype()
 	vim.cmd("write")
 
 	if filetype == "python" or string.match(filename, "%.py$") then
-		vim.cmd("!python3 %")
+		-- Usa el .venv del proyecto si existe (ver core/python.lua)
+		vim.cmd("!" .. vim.fn.shellescape(python.python()) .. " " .. vim.fn.shellescape(filename))
 	elseif filetype == "sh" or filetype == "bash" or string.match(filename, "%.sh$") then
 		vim.cmd("!bash %")
 	elseif filetype == "javascript" or string.match(filename, "%.js$") then
@@ -111,7 +114,8 @@ keymap.set("n", "<leader>r", function()
 	local file = vim.fn.expand("%")
 	local cmd = ""
 	if file:match("%.py$") then
-		cmd = "python3 " .. file
+		-- Usa el .venv del proyecto si existe (ver core/python.lua)
+		cmd = vim.fn.shellescape(python.python()) .. " " .. vim.fn.shellescape(file)
 	elseif file:match("%.js$") then
 		cmd = "node " .. file
 	elseif file:match("%.sh$") then
