@@ -13,6 +13,11 @@ return {
         section_separators = { left = "", right = "" },
       },
     },
+    config = function(_, opts)
+      require("lualine").setup(opts)
+      -- Statusline sin fondos propios para que combine con Alacritty
+      require("core.transparency").persist_pattern("^lualine_")
+    end,
   },
 
   -- Guías de indentación adaptadas a Flexoki Dark

@@ -28,6 +28,9 @@ return {
           },
         },
       })
+
+      -- Barra de pestañas sin fondos propios: se ve la transparencia de Alacritty
+      require("core.transparency").persist_pattern("^BufferLine")
     end,
   },
 }

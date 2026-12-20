@@ -33,6 +33,62 @@ return {
 
       -- Cargar el esquema de colores
       vim.cmd("colorscheme kanagawa")
+
+      -- Kanagawa con `transparent = true` solo quita el fondo de `Normal`.
+      -- Limpiamos el resto de la interfaz para fundirla con Alacritty.
+      local transparency = require("core.transparency")
+      local transparent_groups = {
+        -- Gutter y signs
+        "LineNr",
+        "LineNrAbove",
+        "LineNrBelow",
+        "CursorLineNr",
+        "SignColumn",
+        "FoldColumn",
+        "CursorLineSign",
+        "CursorLineFold",
+        "GitSignsAdd",
+        "GitSignsChange",
+        "GitSignsDelete",
+        "DiagnosticSignError",
+        "DiagnosticSignWarn",
+        "DiagnosticSignInfo",
+        "DiagnosticSignHint",
+        -- Barras y mensajes
+        "StatusLine",
+        "StatusLineNC",
+        "StatusLineTerm",
+        "StatusLineTermNC",
+        "TabLine",
+        "TabLineFill",
+        "TabLineSel",
+        "WinBar",
+        "WinBarNC",
+        "MsgArea",
+        "MsgSeparator",
+        -- Ventanas flotantes y menús
+        "NormalFloat",
+        "FloatBorder",
+        "FloatTitle",
+        "FloatFooter",
+        "FloatShadow",
+        "FloatShadowThrough",
+        "Pmenu",
+        "PmenuKind",
+        "PmenuExtra",
+        "PmenuSbar",
+        "PmenuThumb",
+        "TelescopeBorder",
+      }
+      local function apply_transparency()
+        transparency.clear(transparent_groups)
+      end
+      apply_transparency()
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        callback = function()
+          vim.schedule(apply_transparency)
+        end,
+      })
     end,
   },
 }
