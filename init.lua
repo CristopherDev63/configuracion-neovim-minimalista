@@ -27,11 +27,13 @@ require("core.keymaps")
 require("core.graphing") -- Cargar la funcionalidad de grafos ASCII
 require("core.help") -- Cargar ventana de ayuda personalizada
 require("core.tools") -- Menú de herramientas por nombre (:Tools)
+require("core.opencode-diff") -- Vigila ediciones externas y :OpenCodeDiff
 
 require("lazy").setup({
 	{ import = "plugins.theme" }, -- Tema (lazy = false, priority = 1000)
 	{ import = "plugins.markdown-preview" },
 	{ import = "plugins.ui" },
+	{ import = "plugins.snacks" }, -- Terminal flotante y selectores (snacks.nvim)
 	{ import = "plugins.oil" }, -- Gestión de archivos pro (reemplaza NERDTree)
 	{ import = "plugins.spectre" }, -- Buscar y reemplazar masivo
 	{ import = "plugins.treesitter" },
@@ -56,7 +58,6 @@ require("lazy").setup({
 	{ import = "plugins.icons" }, -- Iconos de archivo (nvim-web-devicons)
 	{ import = "plugins.dap" }, -- Debugging tipo VSCode
 	{ import = "plugins.trouble" }, -- Panel de problemas
-	{ import = "plugins.opencode" }, -- Integración con OpenCode AI
 }, {
 	-- Todo lazy por defecto: cada plugin se carga por event/cmd/ft/keys o al
 	-- hacer require() de alguno de sus módulos (lazy.nvim lo resuelve solo).

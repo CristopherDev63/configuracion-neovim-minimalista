@@ -109,7 +109,7 @@ keymap.set("n", "<leader>wo", open_in_chrome, { desc = "🌐 Abrir en Chrome" })
 -- Mapeos con F-keys
 keymap.set("n", "<F7>", open_in_chrome, { desc = "🌐 Abrir en Chrome" })
 
--- Ejecutar archivo en terminal flotante (snacks.terminal: ya viene con opencode)
+-- Ejecutar archivo en terminal flotante (snacks.terminal)
 keymap.set("n", "<leader>r", function()
 	local file = vim.fn.expand("%")
 	local cmd = ""

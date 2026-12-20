@@ -13,7 +13,7 @@ return {
 			{ "<leader>s", group = "Buscar / reemplazar" },
 			{ "<leader>x", group = "Problemas" },
 			{ "<leader>m", group = "Markdown" },
-			{ "<leader>o", group = "OpenCode (IA)" },
+			{ "<leader>o", group = "OpenCode (diff)" },
 			{ "<leader>l", group = "LSP / Lenguaje" },
 			{ "<leader>L", group = "Rendimiento" },
 			{ "<leader>r", group = "Ejecutar" },
